@@ -3,8 +3,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import CircuitBackground from '@/components/CircuitBackground';
 import {
-  GameConfig, TeamConfig, GameState, Question,
-  SNAKES, LADDERS, TEAM_COLORS, BROADCAST_CHANNEL, BACKEND_URL,
+  GameConfig, TeamConfig, Question,
+  SNAKES, LADDERS, BROADCAST_CHANNEL, BACKEND_URL,
   fetchGameState, submitRollDB
 } from '@/lib/gameStore';
 
@@ -21,8 +21,6 @@ const SNAKE_COLORS = [
   { dark:'#2a1000',base:'#602410',mid:'#8e4a1c',light:'#b8702c',belly:'#e8d498',scaleA:'#4a1a08',scaleB:'#7a3812',spine:'#c87838' },
   { dark:'#141e04',base:'#365514',mid:'#507a22',light:'#6ca032',belly:'#c8e8a0',scaleA:'#264410',scaleB:'#4a721e',spine:'#78ba3c' },
 ];
-const AVATARS = ['◆','▲','●','■','★','♦','⬟','⬡','⬢','◉','⬛','○','△','□','☆','✦','◈','✧','⬘','◎','⊛','⊕','⊗','⊞','⊠'];
-
 function cellToGrid(n: number): [number, number] {
   const row = Math.floor((n - 1) / 10);
   return [9 - row, row % 2 === 0 ? (n - 1) % 10 : 9 - (n - 1) % 10];
@@ -142,7 +140,7 @@ function BoardSVG({ players }: { players: { id: number; position: number; color:
   const pawnEls = Object.entries(posMap).flatMap(([pos,group])=>{
     const n=+pos, [gr,gc]=cellToGrid(n);
     const cx=gc*CELL_SIZE+CELL_SIZE/2, cy=gr*CELL_SIZE+CELL_SIZE/2;
-    return group.map((p,i)=>{
+    return group.map((p)=>{
       const offX = 0; // Stack perfectly on top of each other
       const ppx = cx + offX, ppy = cy - 4, s = 1.1;
       return (
@@ -184,7 +182,6 @@ export default function GamePage() {
   const [log, setLog] = useState<string[]>([]);
   const [winner, setWinner] = useState<TeamConfig | null>(null);
   const [waitingRoom, setWaitingRoom] = useState(false);
-  const [sessionUser, setSessionUser] = useState<any>(null);
   const [showHomeModal, setShowHomeModal] = useState(false);
   const channelRef = useRef<BroadcastChannel | null>(null);
 
@@ -198,7 +195,6 @@ export default function GamePage() {
   useEffect(() => {
     const u = (() => { try { return JSON.parse(sessionStorage.getItem('snakeUser')||'null'); } catch { return null; } })();
     if (!u || u.role !== 'contestant') { router.push('/login'); return; }
-    setSessionUser(u);
 
     channelRef.current = new BroadcastChannel(BROADCAST_CHANNEL);
 
@@ -258,7 +254,7 @@ export default function GamePage() {
     const interval = setInterval(fetchAndSync, 2000);
 
     return () => { channelRef.current?.close(); clearInterval(interval); };
-  }, []);
+  }, [router]);
 
   function addLog(msg: string) {
     setLog(l => [`${new Date().toLocaleTimeString()} — ${msg}`, ...l].slice(0, 30));
@@ -381,7 +377,7 @@ export default function GamePage() {
           <div className="left-panel" style={{ width: 200, flexShrink: 0, borderRight: '1px solid rgba(30,100,255,0.2)', display: 'flex', flexDirection: 'column', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(10px)', overflowY: 'auto' }}>
             {/* My Team */}
             <div style={{ padding: 14, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-              <div style={{ fontSize: 9, letterSpacing: '0.18em', color: 'rgba(255,255,255,0.3)', marginBottom: 10 }}>// MY TEAM</div>
+              <div style={{ fontSize: 9, letterSpacing: '0.18em', color: 'rgba(255,255,255,0.3)', marginBottom: 10 }}>{'// MY TEAM'}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                 <div style={{ width: 10, height: 10, borderRadius: '50%', background: myTeam.color, flexShrink: 0 }} />
                 <span style={{ fontWeight: 700, color: myTeam.color, fontSize: 13 }}>{myTeam.name}</span>
@@ -404,7 +400,7 @@ export default function GamePage() {
             <div style={{ padding: 14, flex: 1, display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
                 <div style={{ width: 3, height: 12, background: 'rgba(255,200,0,0.9)', borderRadius: 1 }} />
-                <span style={{ fontSize: 9, letterSpacing: '0.18em', color: 'rgba(255,210,0,0.85)', fontWeight: 700 }}>// LEADERBOARD</span>
+                <span style={{ fontSize: 9, letterSpacing: '0.18em', color: 'rgba(255,210,0,0.85)', fontWeight: 700 }}>{'// LEADERBOARD'}</span>
                 <div style={{ width: 5, height: 5, borderRadius: '50%', background: '#00ff88', animation: 'pulse 2s infinite', marginLeft: 'auto', flexShrink: 0 }} />
               </div>
               {sortedBoard.slice(0, 7).map((team, rank) => {
@@ -546,7 +542,7 @@ export default function GamePage() {
             <div style={{ flex: 1, borderRadius: 8, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 0, border: '1px solid rgba(255,255,255,0.06)' }}>
               <div style={{ padding: '8px 12px', fontSize: 9, letterSpacing: '0.18em', color: 'rgba(0,245,255,0.5)', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>ACTIVITY LOG</div>
               <div style={{ flex: 1, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {log.length === 0 ? <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.15)', textAlign: 'center', padding: 16 }}>// awaiting roll...</div>
+                {log.length === 0 ? <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.15)', textAlign: 'center', padding: 16 }}>{'// awaiting roll...'}</div>
                   : log.map((l, i) => <div key={i} style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>{l}</div>)}
               </div>
             </div>

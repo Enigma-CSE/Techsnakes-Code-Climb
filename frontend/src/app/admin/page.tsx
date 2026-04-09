@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import CircuitBackground from '@/components/CircuitBackground';
 import {
-  GameConfig, TeamConfig, PendingApproval, GameState,
+  GameConfig, TeamConfig, PendingApproval,
   TEAM_COLORS, AVATARS, BROADCAST_CHANNEL, PENALTY_STEPS, MOVE_STEPS,
   fetchGameState, setupGameDB, resetGameDB, approveRollDB,
   applySnakeOrLadder,
@@ -15,7 +15,6 @@ interface ModalCfg { title: string; message: string; confirmLabel: string; onCon
 
 // Derived types for UI compat
 interface TeamPosition { teamId: number; position: number; }
-interface TeamDiceState { teamId: number; diceUnlocked: boolean; waitingForApproval: boolean; }
 
 export default function AdminPage() {
   const router = useRouter();
@@ -28,7 +27,6 @@ export default function AdminPage() {
   // UI Data States derived from DB Fetch
   const [gameConfig, setGameConfig] = useState<GameConfig | null>(null);
   const [positions, setPositions] = useState<TeamPosition[]>([]);
-  const [diceStates, setDiceStates] = useState<TeamDiceState[]>([]);
   const [pending, setPending] = useState<PendingApproval[]>([]);
   
   const [log, setLog] = useState<string[]>([]);
@@ -50,7 +48,6 @@ export default function AdminPage() {
       if (state.gameStarted) {
         setGameConfig({ numTeams: state.numTeams, teams: state.teams, gameStarted: state.gameStarted });
         setPositions(state.teams.map(t => ({ teamId: t.id, position: t.position || 0 })));
-        setDiceStates(state.teams.map(t => ({ teamId: t.id, diceUnlocked: !!t.diceUnlocked, waitingForApproval: !!t.waitingForApproval })));
         setPending(state.pendingApprovals);
         setPhase('game');
       } else {
@@ -88,7 +85,7 @@ export default function AdminPage() {
     fetchAndSync();
     const interval = setInterval(fetchAndSync, 2000);
     return () => { channelRef.current?.close(); clearInterval(interval); };
-  }, []);
+  }, [router]);
 
   function addLog(msg: string) {
     setLog(l => [`[${new Date().toLocaleTimeString()}] ${msg}`, ...l].slice(0, 50));
@@ -125,7 +122,6 @@ export default function AdminPage() {
     // Optimistic UI updates
     setPending(prev => prev.filter(p => p.teamId !== approval.teamId));
     setPositions(prev => prev.map(p => p.teamId === approval.teamId ? { ...p, position: finalPos } : p));
-    setDiceStates(prev => prev.map(d => d.teamId === approval.teamId ? { ...d, diceUnlocked: true, waitingForApproval: false } : d));
 
     // Fire and forget
     approveRollDB(approval.teamId, finalPos).catch(console.error);
@@ -147,7 +143,6 @@ export default function AdminPage() {
     // Optimistic UI updates
     setPending(prev => prev.filter(p => p.teamId !== approval.teamId));
     setPositions(prev => prev.map(p => p.teamId === approval.teamId ? { ...p, position: newPos } : p));
-    setDiceStates(prev => prev.map(d => d.teamId === approval.teamId ? { ...d, diceUnlocked: true, waitingForApproval: false } : d));
 
     // Fire and forget
     approveRollDB(approval.teamId, newPos).catch(console.error);
@@ -240,7 +235,7 @@ export default function AdminPage() {
           <div style={{ flex: 1, display: 'flex', gap: 20, padding: 24, overflow: 'auto' }}>
             {/* Left: config */}
             <div style={{ ...S.panel, width: 260, flexShrink: 0 }}>
-              <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(255,200,0,0.8)', marginBottom: 20, fontWeight: 700 }}>// GAME SETUP</div>
+              <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(255,200,0,0.8)', marginBottom: 20, fontWeight: 700 }}>{'// GAME SETUP'}</div>
               <label style={S.label}>NUMBER OF TEAMS</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
                 <input type="range" min={2} max={25} value={numTeams} onChange={e => handleNumTeamsChange(+e.target.value)}
@@ -257,7 +252,7 @@ export default function AdminPage() {
 
             {/* Right: team configs */}
             <div style={{ flex: 1, ...S.panel, overflow: 'auto' }}>
-              <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(255,200,0,0.8)', marginBottom: 16, fontWeight: 700 }}>// TEAM CONFIGURATION</div>
+              <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(255,200,0,0.8)', marginBottom: 16, fontWeight: 700 }}>{'// TEAM CONFIGURATION'}</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 12 }}>
                 {teamDrafts.map((t, i) => (
                   <div key={i} style={{ padding: 14, borderRadius: 8, border: `1px solid ${TEAM_COLORS[i % TEAM_COLORS.length]}30`, background: `${TEAM_COLORS[i % TEAM_COLORS.length]}08` }}>
@@ -283,7 +278,7 @@ export default function AdminPage() {
           <div style={{ flex: 1, display: 'flex', gap: 0, overflow: 'hidden' }}>
             {/* Leaderboard sidebar */}
             <div style={{ width: 360, flexShrink: 0, borderRight: '1px solid rgba(255,200,0,0.15)', padding: 16, overflowY: 'auto', background: 'rgba(0,0,0,0.5)' }}>
-              <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(255,200,0,0.9)', fontWeight: 700, marginBottom: 14 }}>// LEADERBOARD</div>
+              <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(255,200,0,0.9)', fontWeight: 700, marginBottom: 14 }}>{'// LEADERBOARD'}</div>
               {sortedLeaderboard.slice(0, 7).map((team, rank) => {
                 const pos = positions.find(p => p.teamId === team.id)?.position ?? 0;
                 return (
@@ -310,10 +305,10 @@ export default function AdminPage() {
             {/* Pending Approvals */}
             <div style={{ flex: 1, padding: 20, overflowY: 'auto' }}>
               <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(0,245,255,0.8)', fontWeight: 700, marginBottom: 16 }}>
-                // PENDING APPROVALS {pending.length > 0 && <span style={{ marginLeft: 8, padding: '2px 8px', borderRadius: 10, background: 'rgba(255,80,80,0.2)', color: '#ff4d6d', fontSize: 9 }}>{pending.length} WAITING</span>}
+                {'// PENDING APPROVALS'} {pending.length > 0 && <span style={{ marginLeft: 8, padding: '2px 8px', borderRadius: 10, background: 'rgba(255,80,80,0.2)', color: '#ff4d6d', fontSize: 9 }}>{pending.length} WAITING</span>}
               </div>
               {pending.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '60px 0', color: 'rgba(255,255,255,0.15)', fontSize: 13 }}>// No pending approvals</div>
+                <div style={{ textAlign: 'center', padding: '60px 0', color: 'rgba(255,255,255,0.15)', fontSize: 13 }}>{'// No pending approvals'}</div>
               ) : (
                 <>
                   {pending.slice(0, 5).map(a => (
@@ -355,9 +350,8 @@ export default function AdminPage() {
 
             {/* Team Status + Log */}
             <div style={{ width: 220, flexShrink: 0, borderLeft: '1px solid rgba(30,100,255,0.15)', padding: 16, overflowY: 'auto', background: 'rgba(0,0,0,0.5)' }}>
-              <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(100,160,255,0.8)', fontWeight: 700, marginBottom: 14 }}>// TEAM STATUS</div>
+              <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(100,160,255,0.8)', fontWeight: 700, marginBottom: 14 }}>{'// TEAM STATUS'}</div>
               {gameConfig.teams.map(team => {
-                const ds = diceStates.find(d => d.teamId === team.id);
                 const isWaiting = pending.some(p => p.teamId === team.id);
                 return (
                   <div key={team.id} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, padding: '8px 10px', borderRadius: 6, border: `1px solid ${team.color}20`, background: `${team.color}05` }}>
@@ -378,7 +372,7 @@ export default function AdminPage() {
                 );
               })}
               <div style={{ marginTop: 16, borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 12 }}>
-                <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(100,160,255,0.6)', marginBottom: 10 }}>// ACTIVITY</div>
+                <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(100,160,255,0.6)', marginBottom: 10 }}>{'// ACTIVITY'}</div>
                 {log.slice(0, 15).map((l, i) => (
                   <div key={i} style={{ fontSize: 10, color: 'rgba(255,255,255,0.35)', marginBottom: 5, lineHeight: 1.5 }}>{l}</div>
                 ))}
@@ -439,7 +433,7 @@ export default function AdminPage() {
             onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
               <div>
-                <div style={{ fontSize: 10, letterSpacing: '0.2em', color: 'rgba(255,200,0,0.7)', marginBottom: 4 }}>// FULL LEADERBOARD</div>
+                <div style={{ fontSize: 10, letterSpacing: '0.2em', color: 'rgba(255,200,0,0.7)', marginBottom: 4 }}>{'// FULL LEADERBOARD'}</div>
                 <div style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>All Teams Ranked</div>
               </div>
               <button onClick={() => setShowLeaderboard(false)}

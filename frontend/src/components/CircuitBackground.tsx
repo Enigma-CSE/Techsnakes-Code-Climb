@@ -423,7 +423,7 @@ export default function CircuitBackground() {
         ctx!.fillStyle = hex2rgba(st.color, st.alpha * 0.6);
         ctx!.fillText('STACK', st.x, st.y + 14);
         // Blocks
-        st.blocks.forEach((b, i) => {
+        st.blocks.forEach((b) => {
           b.y = lerp(b.y, b.targetY, 0.12);
           const by = st.y - b.y - 16;
           ctx!.fillStyle = hex2rgba(st.color, st.alpha * 0.4);

@@ -102,7 +102,7 @@ export async function resetGameDB() {
   broadcastUpdate();
 }
 
-export async function submitRollDB(rollPayload: any) {
+export async function submitRollDB(rollPayload: PendingApproval) {
   await fetch(`${BACKEND_URL}/team/roll`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(rollPayload)

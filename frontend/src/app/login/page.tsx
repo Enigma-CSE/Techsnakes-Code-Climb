@@ -7,12 +7,6 @@ import { fetchGameState } from '@/lib/gameStore';
 
 const ADMIN_PASSWORD = 'admin@dsa2026';
 
-const TEAM_COLORS = [
-  '#ff4d6d','#00c8ff','#ffd700','#c084fc','#00ff88',
-  '#ff8c42','#f0abfc','#22d3ee','#fb923c','#86efac',
-  '#e879f9','#34d399','#f59e0b','#60a5fa','#f472b6',
-];
-
 interface GameTeam { id: number; name: string; color: string; password: string; }
 interface GameConfig { numTeams: number; teams: GameTeam[]; gameStarted: boolean; }
 

@@ -2,12 +2,13 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import CircuitBackground from '@/components/CircuitBackground';
-import { fetchGameState, BROADCAST_CHANNEL } from '@/lib/gameStore';
+import { fetchGameState, BROADCAST_CHANNEL, TeamConfig } from '@/lib/gameStore';
+
+type LeaderboardTeam = Pick<TeamConfig, 'id' | 'name' | 'color' | 'avatar'> & { position: number };
 
 export default function LeaderboardPage() {
   const router = useRouter();
-  const [teams, setTeams] = useState<{ id: number; name: string; color: string; avatar: string; position: number }[]>([]);
-  const [lastUpdated, setLastUpdated] = useState('');
+  const [teams, setTeams] = useState<LeaderboardTeam[]>([]);
 
   useEffect(() => {
     let isFetching = false;
@@ -18,12 +19,11 @@ export default function LeaderboardPage() {
         const state = await fetchGameState();
         if (!state) return;
         if (!state.gameStarted) { setTeams([]); return; }
-        const merged = state.teams.map((t: any) => ({
+        const merged = state.teams.map((t: TeamConfig) => ({
           id: t.id, name: t.name, color: t.color, avatar: t.avatar ?? '◆',
           position: t.position ?? 0,
-        })).sort((a: any, b: any) => b.position - a.position);
+        })).sort((a, b) => b.position - a.position);
         setTeams(merged);
-        setLastUpdated(new Date().toLocaleTimeString());
       } finally {
         isFetching = false;
       }
@@ -56,7 +56,7 @@ export default function LeaderboardPage() {
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 48, marginTop: 40 }}>
           <div>
-            <div style={{ fontSize: 10, letterSpacing: '0.35em', color: 'rgba(255,200,0,0.6)', marginBottom: 10 }}>// LIVE LEADERBOARD</div>
+            <div style={{ fontSize: 10, letterSpacing: '0.35em', color: 'rgba(255,200,0,0.6)', marginBottom: 10 }}>{'// LIVE LEADERBOARD'}</div>
             <div style={{ fontSize: 'clamp(2rem,5vw,3.5rem)', fontWeight: 900, letterSpacing: '0.04em', lineHeight: 1 }}>
               <span style={{ color: '#00f5ff' }}>SNAKE</span>
               <span style={{ color: '#fff' }}> &amp; </span>
@@ -107,7 +107,7 @@ export default function LeaderboardPage() {
             </div>
           ))}
           {teams.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: 'rgba(255,255,255,0.2)', fontSize: 13, letterSpacing: '0.1em' }}>// No game in progress</div>
+            <div style={{ textAlign: 'center', padding: '40px 0', color: 'rgba(255,255,255,0.2)', fontSize: 13, letterSpacing: '0.1em' }}>{'// No game in progress'}</div>
           )}
         </div>
 
