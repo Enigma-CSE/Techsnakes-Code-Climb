@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: techsnakes-code-climb-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    autoDeploy: true
