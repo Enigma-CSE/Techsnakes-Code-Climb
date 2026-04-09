@@ -12,6 +12,7 @@ Python project in `myapp/backend/`
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
@@ -23,4 +24,6 @@ uvicorn main:app --reload
 ```
 
 ### Environment Variables
+Frontend: copy `frontend/.env.example` to `frontend/.env.local` and set `NEXT_PUBLIC_API_URL`.
+
 Copy `backend/.env.example` to `backend/.env` and fill in your Supabase credentials.

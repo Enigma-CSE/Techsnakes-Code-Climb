@@ -67,7 +67,8 @@ export const AVATARS = [
 
 // ─── BROADCAST & API ───────────────────────────────────────
 export const BROADCAST_CHANNEL = 'snl_game';
-export const BACKEND_URL = 'http://localhost:8000/api';
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
+export const BACKEND_URL = `${API_BASE_URL}/api`;
 
 // Signal to other tabs that the DB was updated
 export function broadcastUpdate() {
