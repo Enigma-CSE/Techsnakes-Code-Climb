@@ -208,26 +208,30 @@ export default function AdminPage() {
       <CircuitBackground />
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         {/* TOP BAR */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 24px', borderBottom: '1px solid rgba(167,139,250,0.2)', background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(10px)', flexShrink: 0 }}>
-          <div style={{ width: 3, height: 18, background: '#a78bfa', borderRadius: 2 }} />
-          <span style={{ fontSize: 12, letterSpacing: '0.2em', color: '#a78bfa', fontWeight: 700 }}>⬟ GAME CONTROL CENTER</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 16 }}>
+        <div className="flex flex-wrap md:flex-nowrap items-center gap-3 px-4 py-3 md:px-6 md:py-3 shrink-0" style={{ borderBottom: '1px solid rgba(167,139,250,0.2)', background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(10px)' }}>
+          <div className="flex items-center gap-3">
+            <div style={{ width: 3, height: 18, background: '#a78bfa', borderRadius: 2 }} />
+            <span style={{ fontSize: 12, letterSpacing: '0.2em', color: '#a78bfa', fontWeight: 700 }}>⬟ GAME CONTROL CENTER</span>
+          </div>
+          <div className="flex items-center gap-2 md:ml-4">
             <div style={{ width: 6, height: 6, borderRadius: '50%', background: phase === 'game' ? '#00ff88' : '#fbbf24', animation: 'pulse 2s infinite' }} />
             <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', letterSpacing: '0.1em' }}>{phase === 'game' ? 'GAME ACTIVE' : 'SETUP MODE'}</span>
           </div>
-          {phase === 'game' && (
-            <button onClick={askReset} style={{ marginLeft: 'auto', padding: '5px 14px', borderRadius: 5, border: '1px solid rgba(255,60,80,0.4)', background: 'transparent', color: 'rgba(255,80,100,0.8)', cursor: 'pointer', fontSize: 10, letterSpacing: '0.1em' }}>
-              ↺ RESET GAME
+          <div className="flex flex-wrap items-center gap-2 md:ml-auto w-full md:w-auto justify-end mt-2 md:mt-0">
+            {phase === 'game' && (
+              <button onClick={askReset} style={{ padding: '5px 14px', borderRadius: 5, border: '1px solid rgba(255,60,80,0.4)', background: 'transparent', color: 'rgba(255,80,100,0.8)', cursor: 'pointer', fontSize: 10, letterSpacing: '0.1em' }}>
+                ↺ RESET GAME
+              </button>
+            )}
+            {phase === 'game' && (
+              <button onClick={() => window.open('/leaderboard', '_blank')} style={{ padding: '5px 14px', borderRadius: 5, border: '1px solid rgba(255,200,0,0.4)', background: 'transparent', color: 'rgba(255,200,0,0.8)', cursor: 'pointer', fontSize: 10, letterSpacing: '0.1em' }}>
+                ≡ LEADERBOARD
+              </button>
+            )}
+            <button onClick={askHome} style={{ padding: '5px 12px', borderRadius: 5, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: 'rgba(255,255,255,0.3)', cursor: 'pointer', fontSize: 10 }}>
+              ⏎ HOME
             </button>
-          )}
-          {phase === 'game' && (
-            <button onClick={() => window.open('/leaderboard', '_blank')} style={{ marginLeft: 8, padding: '5px 14px', borderRadius: 5, border: '1px solid rgba(255,200,0,0.4)', background: 'transparent', color: 'rgba(255,200,0,0.8)', cursor: 'pointer', fontSize: 10, letterSpacing: '0.1em' }}>
-              ≡ LEADERBOARD
-            </button>
-          )}
-          <button onClick={askHome} style={{ marginLeft: phase === 'setup' ? 'auto' : 8, padding: '5px 12px', borderRadius: 5, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: 'rgba(255,255,255,0.3)', cursor: 'pointer', fontSize: 10 }}>
-            ⏎ HOME
-          </button>
+          </div>
         </div>
 
         {/* ── SETUP PHASE ── */}
