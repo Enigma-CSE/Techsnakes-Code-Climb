@@ -232,9 +232,9 @@ export default function AdminPage() {
 
         {/* ── SETUP PHASE ── */}
         {phase === 'setup' && (
-          <div style={{ flex: 1, display: 'flex', gap: 20, padding: 24, overflow: 'auto' }}>
+          <div className="flex flex-col md:flex-row" style={{ flex: 1, gap: 20, padding: 24, overflow: 'auto' }}>
             {/* Left: config */}
-            <div style={{ ...S.panel, width: 260, flexShrink: 0 }}>
+            <div className="w-full md:w-[260px]" style={{ ...S.panel, flexShrink: 0 }}>
               <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(255,200,0,0.8)', marginBottom: 20, fontWeight: 700 }}>{'// GAME SETUP'}</div>
               <label style={S.label}>NUMBER OF TEAMS</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
@@ -275,9 +275,9 @@ export default function AdminPage() {
 
         {/* ── ACTIVE GAME PHASE ── */}
         {phase === 'game' && gameConfig && (
-          <div style={{ flex: 1, display: 'flex', gap: 0, overflow: 'hidden' }}>
+          <div className="flex flex-col md:flex-row" style={{ flex: 1, gap: 0, overflow: 'auto' }}>
             {/* Leaderboard sidebar */}
-            <div style={{ width: 360, flexShrink: 0, borderRight: '1px solid rgba(255,200,0,0.15)', padding: 16, overflowY: 'auto', background: 'rgba(0,0,0,0.5)' }}>
+            <div className="w-full md:w-[360px]" style={{ flexShrink: 0, borderRight: '1px solid rgba(255,200,0,0.15)', padding: 16, overflowY: 'auto', background: 'rgba(0,0,0,0.5)' }}>
               <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(255,200,0,0.9)', fontWeight: 700, marginBottom: 14 }}>{'// LEADERBOARD'}</div>
               {sortedLeaderboard.slice(0, 7).map((team, rank) => {
                 const pos = positions.find(p => p.teamId === team.id)?.position ?? 0;
@@ -349,7 +349,7 @@ export default function AdminPage() {
             </div>
 
             {/* Team Status + Log */}
-            <div style={{ width: 220, flexShrink: 0, borderLeft: '1px solid rgba(30,100,255,0.15)', padding: 16, overflowY: 'auto', background: 'rgba(0,0,0,0.5)' }}>
+            <div className="w-full md:w-[220px]" style={{ flexShrink: 0, borderLeft: '1px solid rgba(30,100,255,0.15)', padding: 16, overflowY: 'auto', background: 'rgba(0,0,0,0.5)' }}>
               <div style={{ fontSize: 10, letterSpacing: '0.18em', color: 'rgba(100,160,255,0.8)', fontWeight: 700, marginBottom: 14 }}>{'// TEAM STATUS'}</div>
               {gameConfig.teams.map(team => {
                 const isWaiting = pending.some(p => p.teamId === team.id);
