@@ -9,4 +9,4 @@ try {
 }
 
 // Start the real Next.js server, passing all output back to the terminal
-execSync('npx next dev', { stdio: 'inherit' });
+execSync('npx next dev -H 0.0.0.0', { stdio: 'inherit' });
