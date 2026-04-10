@@ -49,7 +49,7 @@ export interface PendingApproval {
 
 // ─── BOARD CONSTANTS ───────────────────────────────────────
 export const SNAKES: Record<number, number> = { 99: 21, 90: 48, 79: 42, 68: 14, 56: 8, 47: 26, 35: 6, 17: 2 };
-export const LADDERS: Record<number, number> = { 4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 51: 67, 63: 81, 71: 91 };
+export const LADDERS: Record<number, number> = { 4: 14, 9: 31, 20: 38, 28: 75, 40: 59, 51: 67, 63: 81, 71: 91 };
 
 // 15 fully unique, visually distinct colors
 export const TEAM_COLORS = [
@@ -62,7 +62,7 @@ export const PENALTY_STEPS: Record<string, number> = { easy: 5, medium: 3, hard:
 export const MOVE_STEPS: Record<string, number> = { easy: 2, medium: 5, hard: 10 };
 
 export const AVATARS = [
-  '◆','▲','●','■','★','♦','⬟','⬡','⬢','◉','⬛','○','△','□','☆',
+  '◆','▲','●','■','★','♦','⬟','⬡','⬢','◉','✦','○','△','□','☆',
 ];
 
 // ─── BROADCAST & API ───────────────────────────────────────

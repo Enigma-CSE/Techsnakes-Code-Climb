@@ -233,7 +233,9 @@ export default function GamePage() {
           if (win) setWinner(win);
           
           // Notify admin of presence
-          channelRef.current?.postMessage({ type: 'CONTESTANT_JOINED', payload: { teamId: u.teamNumber } });
+          if (channelRef.current) {
+            channelRef.current.postMessage({ type: 'CONTESTANT_JOINED', payload: { teamId: u.teamNumber } });
+          }
         } else {
           setWaitingRoom(true);
         }
@@ -253,7 +255,13 @@ export default function GamePage() {
     // Fallback Polling (Cross-device sync without WebSockets)
     const interval = setInterval(fetchAndSync, 2000);
 
-    return () => { channelRef.current?.close(); clearInterval(interval); };
+    return () => { 
+      if (channelRef.current) {
+        channelRef.current.close();
+        channelRef.current = null;
+      }
+      clearInterval(interval); 
+    };
   }, [router]);
 
   function addLog(msg: string) {
@@ -578,7 +586,7 @@ export default function GamePage() {
             <div style={{ fontSize: '3rem', marginBottom: 8 }}>{winner.avatar}</div>
             <div style={{ fontSize: '1.8rem', fontWeight: 800, color: winner.color, marginBottom: 6 }}>{winner.name}</div>
             <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)', marginBottom: 32 }}>has reached square 100!</div>
-            <button onClick={() => setWinner(null)} style={{ padding: '12px 40px', borderRadius: 8, border: `1px solid ${winner.color}`, background: `${winner.color}15`, color: winner.color, cursor: 'pointer', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', fontFamily: "'Space Grotesk',sans-serif" }}>CONTINUE</button>
+            <button onClick={() => router.push('/leaderboard')} style={{ padding: '12px 40px', borderRadius: 8, border: `1px solid ${winner.color}`, background: `${winner.color}15`, color: winner.color, cursor: 'pointer', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', fontFamily: "'Space Grotesk',sans-serif" }}>LEADERBOARD</button>
           </div>
           {/* Confetti */}
           <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
