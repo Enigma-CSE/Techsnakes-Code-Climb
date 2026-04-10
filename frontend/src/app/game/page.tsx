@@ -31,7 +31,7 @@ function cellToXY(n: number) {
 }
 
 // ─── BOARD SVG ────────────────────────────────────────────
-function BoardSVG({ players }: { players: { id: number; position: number; color: string; avatar: string; name: string }[] }) {
+function BoardSVG({ players, myId }: { players: { id: number; position: number; color: string; avatar: string; name: string }[], myId?: number }) {
   const [hoveredCell, setHoveredCell] = useState<number | null>(null);
   const pressedSet = new Set(players.filter(p => p.position > 0).map(p => p.position));
 
@@ -138,9 +138,15 @@ function BoardSVG({ players }: { players: { id: number; position: number; color:
   const posMap: Record<number,typeof players> = {};
   players.forEach(p=>{ if(p.position>0){ if(!posMap[p.position])posMap[p.position]=[]; posMap[p.position].push(p); }});
   const pawnEls = Object.entries(posMap).flatMap(([pos,group])=>{
+    // Sort group: current player always on top of the stack locally
+    const sortedGroup = [...group].sort((a, b) => {
+      if (a.id === myId) return 1;
+      if (b.id === myId) return -1;
+      return 0; // maintain natural arrival order for others
+    });
     const n=+pos, [gr,gc]=cellToGrid(n);
     const cx=gc*CELL_SIZE+CELL_SIZE/2, cy=gr*CELL_SIZE+CELL_SIZE/2;
-    return group.map((p)=>{
+    return sortedGroup.map((p)=>{
       const offX = 0; // Stack perfectly on top of each other
       const ppx = cx + offX, ppy = cy - 4, s = 1.1;
       return (
@@ -456,10 +462,13 @@ export default function GamePage() {
           {/* ── CENTER BOARD ── */}
           <div className="center-board" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, minWidth: 0, overflow: 'hidden', position: 'relative' }}>
             <div style={{ position: 'relative', width: 'min(100%, min(calc(100vh - 40px), 720px))', aspectRatio: '1', flexShrink: 0 }}>
-              <BoardSVG players={(gameConfig?.teams ?? []).map((t: TeamConfig) => ({
-                id: t.id, position: positions.find(p => p.teamId === t.id)?.position ?? 0,
-                color: t.color, avatar: t.avatar ?? '◆', name: t.name,
-              }))} />
+              <BoardSVG 
+                myId={myTeam.id}
+                players={(gameConfig?.teams ?? []).map((t: TeamConfig) => ({
+                  id: t.id, position: positions.find(p => p.teamId === t.id)?.position ?? 0,
+                  color: t.color, avatar: t.avatar ?? '◆', name: t.name,
+                }))} 
+              />
             </div>
 
             {/* Question Overlay */}
