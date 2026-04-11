@@ -31,7 +31,7 @@ function cellToXY(n: number) {
 }
 
 // ─── BOARD SVG ────────────────────────────────────────────
-function BoardSVG({ players }: { players: { id: number; position: number; color: string; avatar: string; name: string }[] }) {
+function BoardSVG({ players, myId }: { players: { id: number; position: number; color: string; avatar: string; name: string }[], myId?: number }) {
   const [hoveredCell, setHoveredCell] = useState<number | null>(null);
   const pressedSet = new Set(players.filter(p => p.position > 0).map(p => p.position));
 
@@ -138,9 +138,15 @@ function BoardSVG({ players }: { players: { id: number; position: number; color:
   const posMap: Record<number,typeof players> = {};
   players.forEach(p=>{ if(p.position>0){ if(!posMap[p.position])posMap[p.position]=[]; posMap[p.position].push(p); }});
   const pawnEls = Object.entries(posMap).flatMap(([pos,group])=>{
+    // Sort group: current player always on top of the stack locally
+    const sortedGroup = [...group].sort((a, b) => {
+      if (a.id === myId) return 1;
+      if (b.id === myId) return -1;
+      return 0; // maintain natural arrival order for others
+    });
     const n=+pos, [gr,gc]=cellToGrid(n);
     const cx=gc*CELL_SIZE+CELL_SIZE/2, cy=gr*CELL_SIZE+CELL_SIZE/2;
-    return group.map((p)=>{
+    return sortedGroup.map((p)=>{
       const offX = 0; // Stack perfectly on top of each other
       const ppx = cx + offX, ppy = cy - 4, s = 1.1;
       return (
@@ -233,7 +239,9 @@ export default function GamePage() {
           if (win) setWinner(win);
           
           // Notify admin of presence
-          channelRef.current?.postMessage({ type: 'CONTESTANT_JOINED', payload: { teamId: u.teamNumber } });
+          if (channelRef.current) {
+            channelRef.current.postMessage({ type: 'CONTESTANT_JOINED', payload: { teamId: u.teamNumber } });
+          }
         } else {
           setWaitingRoom(true);
         }
@@ -253,7 +261,13 @@ export default function GamePage() {
     // Fallback Polling (Cross-device sync without WebSockets)
     const interval = setInterval(fetchAndSync, 2000);
 
-    return () => { channelRef.current?.close(); clearInterval(interval); };
+    return () => { 
+      if (channelRef.current) {
+        channelRef.current.close();
+        channelRef.current = null;
+      }
+      clearInterval(interval); 
+    };
   }, [router]);
 
   function addLog(msg: string) {
@@ -448,10 +462,13 @@ export default function GamePage() {
           {/* ── CENTER BOARD ── */}
           <div className="center-board" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, minWidth: 0, overflow: 'hidden', position: 'relative' }}>
             <div style={{ position: 'relative', width: 'min(100%, min(calc(100vh - 40px), 720px))', aspectRatio: '1', flexShrink: 0 }}>
-              <BoardSVG players={(gameConfig?.teams ?? []).map((t: TeamConfig) => ({
-                id: t.id, position: positions.find(p => p.teamId === t.id)?.position ?? 0,
-                color: t.color, avatar: t.avatar ?? '◆', name: t.name,
-              }))} />
+              <BoardSVG 
+                myId={myTeam.id}
+                players={(gameConfig?.teams ?? []).map((t: TeamConfig) => ({
+                  id: t.id, position: positions.find(p => p.teamId === t.id)?.position ?? 0,
+                  color: t.color, avatar: t.avatar ?? '◆', name: t.name,
+                }))} 
+              />
             </div>
 
             {/* Question Overlay */}
@@ -578,7 +595,7 @@ export default function GamePage() {
             <div style={{ fontSize: '3rem', marginBottom: 8 }}>{winner.avatar}</div>
             <div style={{ fontSize: '1.8rem', fontWeight: 800, color: winner.color, marginBottom: 6 }}>{winner.name}</div>
             <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)', marginBottom: 32 }}>has reached square 100!</div>
-            <button onClick={() => setWinner(null)} style={{ padding: '12px 40px', borderRadius: 8, border: `1px solid ${winner.color}`, background: `${winner.color}15`, color: winner.color, cursor: 'pointer', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', fontFamily: "'Space Grotesk',sans-serif" }}>CONTINUE</button>
+            <button onClick={() => router.push('/leaderboard')} style={{ padding: '12px 40px', borderRadius: 8, border: `1px solid ${winner.color}`, background: `${winner.color}15`, color: winner.color, cursor: 'pointer', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', fontFamily: "'Space Grotesk',sans-serif" }}>LEADERBOARD</button>
           </div>
           {/* Confetti */}
           <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>

@@ -84,7 +84,13 @@ export default function AdminPage() {
 
     fetchAndSync();
     const interval = setInterval(fetchAndSync, 2000);
-    return () => { channelRef.current?.close(); clearInterval(interval); };
+    return () => { 
+      if (channelRef.current) {
+        channelRef.current.close();
+        channelRef.current = null;
+      }
+      clearInterval(interval); 
+    };
   }, [router]);
 
   function addLog(msg: string) {
@@ -153,9 +159,12 @@ export default function AdminPage() {
   async function doReset() {
     await resetGameDB();
     await fetchAndSync();
-    channelRef.current?.postMessage({ type: 'GAME_RESET', payload: null });
+    if (channelRef.current) {
+      channelRef.current.postMessage({ type: 'GAME_RESET', payload: null });
+    }
     setLog([]);
     setModal(null);
+    setWinnerTeam(null);
   }
 
   function doGoHome() {
@@ -388,7 +397,7 @@ export default function AdminPage() {
 
       {/* ── CUSTOM CONFIRM MODAL ── */}
       {modal && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)' }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 20000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)' }}>
           <div style={{ width: 420, background: 'rgba(4,12,24,0.98)', border: `1px solid ${modal.danger ? 'rgba(255,60,80,0.35)' : 'rgba(0,245,255,0.2)'}`, borderRadius: 14, padding: 32, boxShadow: `0 0 60px ${modal.danger ? 'rgba(255,60,80,0.15)' : 'rgba(0,245,255,0.1)'}` }}>
             <div style={{ fontSize: 10, letterSpacing: '0.2em', color: modal.danger ? 'rgba(255,80,100,0.7)' : 'rgba(0,245,255,0.6)', marginBottom: 12 }}>⚠ WARNING</div>
             <div style={{ fontSize: 18, fontWeight: 700, color: '#fff', marginBottom: 12 }}>{modal.title}</div>
@@ -416,7 +425,7 @@ export default function AdminPage() {
             <div style={{ fontSize: '1.8rem', fontWeight: 800, color: winnerTeam.color, marginBottom: 6 }}>{winnerTeam.name}</div>
             <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)', marginBottom: 32 }}>has reached square 100!</div>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-              <button onClick={() => setWinnerTeam(null)} style={{ padding: '12px 32px', borderRadius: 8, border: `1px solid ${winnerTeam.color}`, background: `${winnerTeam.color}15`, color: winnerTeam.color, cursor: 'pointer', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em' }}>CONTINUE GAME</button>
+              <button onClick={() => window.open('/leaderboard', '_blank')} style={{ padding: '12px 32px', borderRadius: 8, border: `1px solid ${winnerTeam.color}`, background: `${winnerTeam.color}15`, color: winnerTeam.color, cursor: 'pointer', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em' }}>LEADERBOARD</button>
               <button onClick={askReset} style={{ padding: '12px 32px', borderRadius: 8, border: '1px solid rgba(255,60,80,0.4)', background: 'transparent', color: 'rgba(255,80,100,0.8)', cursor: 'pointer', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em' }}>END GAME</button>
             </div>
           </div>
