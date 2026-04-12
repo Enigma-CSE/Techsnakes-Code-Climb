@@ -212,11 +212,11 @@ def roll_verdict(verdict: VerdictRequest):
 def get_random_question(position: int = 0):
     r = random.random()
     if position <= 50:
-        difficulty = 'easy' if r < 0.5 else 'medium' if r < 0.8 else 'hard'
+        difficulty = 'easy' if r < 0.65 else 'medium' if r < 0.90 else 'hard'
     elif position <= 80:
-        difficulty = 'easy' if r < 0.3 else 'medium' if r < 0.8 else 'hard'
+        difficulty = 'easy' if r < 0.40 else 'medium' if r < 0.80 else 'hard'
     else:
-        difficulty = 'easy' if r < 0.2 else 'medium' if r < 0.6 else 'hard'
+        difficulty = 'easy' if r < 0.20 else 'medium' if r < 0.60 else 'hard'
 
     global QUESTIONS_CACHE
     
