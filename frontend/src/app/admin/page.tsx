@@ -64,7 +64,7 @@ export default function AdminPage() {
     const u = (() => { try { return JSON.parse(sessionStorage.getItem('snakeUser') || 'null'); } catch { return null; } })();
     if (!u) { router.push('/login'); return; }
     if (u.role === 'contestant') { router.push('/game'); return; }
-    if (u.role !== 'administrator' || u.authSignature !== btoa('admin@dsa2026')) {
+    if (u.role !== 'administrator' || !u.password) {
       sessionStorage.removeItem('snakeUser');
       router.push('/login');
       return;

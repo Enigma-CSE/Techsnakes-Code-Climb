@@ -34,7 +34,7 @@ export default function HomePage() {
           </div>
 
           <div style={{ marginTop: 12, fontSize: 'clamp(0.8rem, 2.5vw, 1.3rem)', letterSpacing: '0.4em', color: '#fbbf24', textShadow: '0 0 30px rgba(251,191,36,0.5)', fontWeight: 700 }}>
-            DSA EDITION
+            TECHSNAKES CODE CLIMB
           </div>
         </div>
 

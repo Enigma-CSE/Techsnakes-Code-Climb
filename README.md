@@ -1,4 +1,4 @@
-# Snakes & Ladders — Full Stack Game
+# Techsnakes Code Climb — Full Stack Game
 
 ## Frontend (Next.js)
 Node.js project in `myapp/frontend/`
@@ -26,4 +26,4 @@ uvicorn main:app --reload
 ### Environment Variables
 Frontend: copy `frontend/.env.example` to `frontend/.env.local` and set `NEXT_PUBLIC_API_URL`.
 
-Copy `backend/.env.example` to `backend/.env` and fill in your Supabase credentials.
+Copy `backend/.env.example` to `backend/.env` and fill in your Supabase credentials and the `ADMIN_PASSWORD`.

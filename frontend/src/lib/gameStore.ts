@@ -88,17 +88,51 @@ export async function fetchGameState(): Promise<GameState | null> {
   }
 }
 
+// ─── AUTHENTICATION ─────────────────────────────────────────
+export async function loginTeamDB(teamId: number, password: string): Promise<boolean> {
+  const res = await fetch(`${BACKEND_URL}/team/login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: teamId, password })
+  });
+  return res.ok;
+}
+
+export async function loginAdminDB(password: string): Promise<boolean> {
+  const res = await fetch(`${BACKEND_URL}/admin/login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password })
+  });
+  return res.ok;
+}
+
+// Helper to get admin password from session
+function getAdminCredential() {
+  if (typeof window === 'undefined') return '';
+  const u = JSON.parse(sessionStorage.getItem('snakeUser') || 'null');
+  return u?.password || '';
+}
+
 // Write API wrappers
 export async function setupGameDB(numTeams: number, teams: TeamConfig[]) {
+  const adminPassword = getAdminCredential();
   await fetch(`${BACKEND_URL}/admin/setup`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Password': adminPassword },
     body: JSON.stringify({ numTeams, teams, gameStarted: true })
   });
   broadcastUpdate();
 }
 
 export async function resetGameDB() {
-  await fetch(`${BACKEND_URL}/admin/reset`, { method: 'POST' });
+  const adminPassword = getAdminCredential();
+  const res = await fetch(`${BACKEND_URL}/admin/reset`, { 
+    method: 'POST',
+    headers: { 'X-Admin-Password': adminPassword } 
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    console.error('Reset failed:', res.status, err);
+    throw new Error(`Reset failed: ${res.status}`);
+  }
   broadcastUpdate();
 }
 
@@ -111,8 +145,9 @@ export async function submitRollDB(rollPayload: PendingApproval) {
 }
 
 export async function approveRollDB(teamId: number, newPos: number) {
+  const adminPassword = getAdminCredential();
   await fetch(`${BACKEND_URL}/admin/verdict`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Password': adminPassword },
     body: JSON.stringify({ teamId, newPos })
   });
   broadcastUpdate();

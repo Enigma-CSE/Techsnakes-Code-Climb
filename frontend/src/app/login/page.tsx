@@ -3,9 +3,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import CircuitBackground from '@/components/CircuitBackground';
-import { fetchGameState } from '@/lib/gameStore';
+import { fetchGameState, loginTeamDB, loginAdminDB } from '@/lib/gameStore';
 
-const ADMIN_PASSWORD = 'admin@dsa2026';
+// Removed hardcoded ADMIN_PASSWORD constant
 
 interface GameTeam { id: number; name: string; color: string; password: string; }
 interface GameConfig { numTeams: number; teams: GameTeam[]; gameStarted: boolean; }
@@ -39,18 +39,28 @@ export default function LoginPage() {
 
   useEffect(() => { if (selectedTeam && passwordRef.current) passwordRef.current.focus(); }, [selectedTeam]);
 
-  const handleAdminSubmit = () => {
+  const handleAdminSubmit = async () => {
     if (!adminUsername.trim()) { setError('Please enter a username'); return; }
     if (!adminPassword.trim()) { setError('Please enter a password'); return; }
-    if (adminPassword !== ADMIN_PASSWORD) { setError('Invalid administrator password'); return; }
-    sessionStorage.setItem('snakeUser', JSON.stringify({ role: 'administrator', username: adminUsername.trim(), authSignature: btoa(ADMIN_PASSWORD) }));
+    
+    const success = await loginAdminDB(adminPassword.trim());
+    if (!success) { setError('Invalid administrator password'); return; }
+
+    sessionStorage.setItem('snakeUser', JSON.stringify({ 
+      role: 'administrator', 
+      username: adminUsername.trim(), 
+      password: adminPassword.trim() 
+    }));
     router.push('/admin');
   };
 
-  const handleContestantSubmit = () => {
+  const handleContestantSubmit = async () => {
     if (!selectedTeam) { setError('Please select your team'); return; }
     if (!password.trim()) { setError('Please enter the team password'); return; }
-    if (selectedTeam.password !== password) { setError('Incorrect team password'); return; }
+    
+    const success = await loginTeamDB(selectedTeam.id, password.trim());
+    if (!success) { setError('Incorrect team password'); return; }
+
     sessionStorage.setItem('snakeUser', JSON.stringify({
       role: 'contestant', username: selectedTeam.name, teamNumber: selectedTeam.id, teamColor: selectedTeam.color,
     }));

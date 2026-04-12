@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Snake & Ladder: DSA Edition',
-  description: 'A Data Structures & Algorithms competition game. Race to square 100 by answering DSA questions!',
+  title: 'Techsnakes Code Climb',
+  description: 'An elite competitive coding game. Race to the top by solving complex programming challenges!',
   icons: { icon: '/favicon.png' },
 };
 
