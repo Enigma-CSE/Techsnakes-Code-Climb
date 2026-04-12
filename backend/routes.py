@@ -12,8 +12,8 @@ router = APIRouter(prefix="/api")
 
 # Simple dependency to protect admin routes
 def verify_admin(x_admin_password: Optional[str] = Header(None)):
-    actual_password = os.getenv("ADMIN_PASSWORD", "admin@dsa2026") # Default fallback if not in .env
-    if not x_admin_password or x_admin_password != actual_password:
+    actual_password = os.getenv("ADMIN_PASSWORD")
+    if not actual_password or not x_admin_password or x_admin_password != actual_password:
         raise HTTPException(status_code=401, detail="Invalid admin credentials")
     return True
 
@@ -87,8 +87,8 @@ def team_login(req: LoginRequest):
 
 @router.post("/admin/login")
 def admin_login(req: LoginRequest):
-    actual_password = os.getenv("ADMIN_PASSWORD", "admin@dsa2026")
-    if req.password != actual_password:
+    actual_password = os.getenv("ADMIN_PASSWORD")
+    if not actual_password or req.password != actual_password:
         raise HTTPException(status_code=401, detail="Invalid admin password")
     return {"status": "success", "message": "Authenticated"}
 
@@ -139,7 +139,7 @@ def reset_game():
         cursor.execute("UPDATE game_config SET num_teams = 3, game_started = FALSE WHERE id = 1;")
         conn.commit()
         cursor.close()
-        return {"status": "success"}
+        return {"status": "success", "message": "Game reset complete"}
     except Exception as e:
         conn.rollback()
         raise HTTPException(status_code=500, detail=str(e))
@@ -200,7 +200,7 @@ def roll_verdict(verdict: VerdictRequest):
         
         conn.commit()
         cursor.close()
-        return {"status": "success"}
+        return {"status": "success", "message": "Verdict processed"}
     except Exception as e:
         conn.rollback()
         raise HTTPException(status_code=500, detail=str(e))
