@@ -1,12 +1,21 @@
 import random
-from fastapi import APIRouter, HTTPException
+import os  # Added for environment variables
+from typing import Optional # Added missing import
+from fastapi import APIRouter, HTTPException, Depends, Header
 from database import get_connection, release_connection
 from models import (
     GameSetup, GameState, TeamConfig, PendingApproval, 
-    RollSubmit, VerdictRequest
+    RollSubmit, VerdictRequest, LoginRequest
 )
 
 router = APIRouter(prefix="/api")
+
+# Simple dependency to protect admin routes
+def verify_admin(x_admin_password: Optional[str] = Header(None)):
+    actual_password = os.getenv("ADMIN_PASSWORD", "admin@dsa2026") # Default fallback if not in .env
+    if not x_admin_password or x_admin_password != actual_password:
+        raise HTTPException(status_code=401, detail="Invalid admin credentials")
+    return True
 
 # In-memory question cache to prevent DB connection pool exhaustion on 30 simultaneous rolls
 QUESTIONS_CACHE = None
@@ -25,13 +34,13 @@ def get_state():
         num_teams = config_row[0] if config_row else 3
         game_started = config_row[1] if config_row else False
         
-        # Read teams
-        cursor.execute("SELECT id, name, password, color, avatar, position, dice_unlocked, waiting_for_approval FROM teams ORDER BY id;")
+        # Read teams (EXCLUDING password from the database read)
+        cursor.execute("SELECT id, name, color, avatar, position, dice_unlocked, waiting_for_approval FROM teams ORDER BY id;")
         teams = []
         for row in cursor.fetchall():
             teams.append(TeamConfig(
-                id=row[0], name=row[1], password=row[2], color=row[3], avatar=row[4],
-                position=row[5], diceUnlocked=row[6], waitingForApproval=row[7]
+                id=row[0], name=row[1], password=None, color=row[2], avatar=row[3],
+                position=row[4], diceUnlocked=row[5], waitingForApproval=row[6]
             ))
             
         # Read pending_approvals
@@ -58,7 +67,33 @@ def get_state():
         if conn:
             release_connection(conn)
 
-@router.post("/admin/setup")
+# ─── AUTHENTICATION ENDPOINTS ──────────────────────────────────
+@router.post("/team/login")
+def team_login(req: LoginRequest):
+    conn = get_connection()
+    if not conn:
+        raise HTTPException(status_code=500, detail="DB Error")
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT password FROM teams WHERE id = %s", (req.id,))
+        row = cursor.fetchone()
+        cursor.close()
+        if not row or row[0] != req.password:
+            raise HTTPException(status_code=401, detail="Invalid team password")
+        return {"status": "success", "message": "Authenticated"}
+    finally:
+        if conn:
+            release_connection(conn)
+
+@router.post("/admin/login")
+def admin_login(req: LoginRequest):
+    actual_password = os.getenv("ADMIN_PASSWORD", "admin@dsa2026")
+    if req.password != actual_password:
+        raise HTTPException(status_code=401, detail="Invalid admin password")
+    return {"status": "success", "message": "Authenticated"}
+
+# ─── ADMIN ENDPOINTS (PROTECTED) ──────────────────────────────
+@router.post("/admin/setup", dependencies=[Depends(verify_admin)])
 def setup_game(setup: GameSetup):
     conn = get_connection()
     if not conn:
@@ -92,7 +127,7 @@ def setup_game(setup: GameSetup):
         if conn:
             release_connection(conn)
 
-@router.post("/admin/reset")
+@router.post("/admin/reset", dependencies=[Depends(verify_admin)])
 def reset_game():
     conn = get_connection()
     if not conn:
@@ -146,7 +181,7 @@ def log_roll(roll: RollSubmit):
         if conn:
             release_connection(conn)
 
-@router.post("/admin/verdict")
+@router.post("/admin/verdict", dependencies=[Depends(verify_admin)])
 def roll_verdict(verdict: VerdictRequest):
     conn = get_connection()
     if not conn:

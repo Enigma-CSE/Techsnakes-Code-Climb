@@ -1,10 +1,10 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Dict
 
 class TeamConfig(BaseModel):
     id: Optional[int] = None
     name: str
-    password: str
+    password: Optional[str] = None # Password now optional in responses
     color: str
     avatar: str
     position: int = 0
@@ -50,3 +50,7 @@ class RollSubmit(BaseModel):
 class VerdictRequest(BaseModel):
     teamId: int
     newPos: int
+
+class LoginRequest(BaseModel):
+    id: Optional[int] = None # team id for contestants
+    password: str
